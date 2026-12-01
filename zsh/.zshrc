@@ -1,20 +1,31 @@
+typeset -U path
+
 # --- oh-my-zsh ---
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="avit"
+zstyle ':omz:update' mode disabled
+ZSH_DISABLE_COMPFIX=true
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
 plugins=(
   git
-  zsh-syntax-highlighting
-  zsh-autosuggestions
   docker
+  zsh-autosuggestions
+  zsh-syntax-highlighting
 )
 
-source $ZSH/oh-my-zsh.sh
+source "$ZSH/oh-my-zsh.sh"
 
 # --- node: nvm ---
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  nvm() {
+    unset -f nvm
+    source "$NVM_DIR/nvm.sh"
+    [ -s "$NVM_DIR/bash_completion" ] && source "$NVM_DIR/bash_completion"
+    nvm "$@"
+  }
+fi
 
 # --- node: n ---
 export N_PREFIX="$HOME/.n"
@@ -22,9 +33,14 @@ export PATH="$N_PREFIX/bin:$PATH"
 
 # --- python: pyenv ---
 export PYENV_ROOT="$HOME/.pyenv"
-export PATH="$PYENV_ROOT/bin:$PATH"
-if command -v pyenv 1>/dev/null 2>&1; then
-  eval "$(pyenv init -)"
+[ -d "$PYENV_ROOT/bin" ] && export PATH="$PYENV_ROOT/bin:$PATH"
+[ -d "$PYENV_ROOT/shims" ] && export PATH="$PYENV_ROOT/shims:$PATH"
+if command -v pyenv >/dev/null 2>&1; then
+  pyenv() {
+    unset -f pyenv
+    eval "$(command pyenv init - --no-rehash)"
+    pyenv "$@"
+  }
 fi
 
 # --- pnpm ---
@@ -44,7 +60,14 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # --- fzf ---
 if command -v fzf >/dev/null 2>&1; then
-  source <(fzf --zsh)
+  _fzf_cache="${XDG_CACHE_HOME:-$HOME/.cache}/fzf-init.zsh"
+  _fzf_bin="${commands[fzf]}"
+  if [[ ! -s "$_fzf_cache" || ( -n "$_fzf_bin" && "$_fzf_bin" -nt "$_fzf_cache" ) ]]; then
+    mkdir -p "${_fzf_cache:h}"
+    fzf --zsh >| "$_fzf_cache"
+  fi
+  [ -s "$_fzf_cache" ] && source "$_fzf_cache"
+  unset _fzf_cache _fzf_bin
 fi
 export FZF_CTRL_T_OPTS="
   --walker-skip .git,node_modules,target
