@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 
-printf "\n\033[1m=== SSH KEYS ===\033[0m\n"
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+source "$DOTFILES_DIR/scripts/lib.sh"
+
+log_section "SSH KEYS"
 
 mkdir -p "$HOME/.ssh"
 chmod 700 "$HOME/.ssh"
@@ -21,50 +24,39 @@ ensure_key() {
   fi
 }
 
-# --- labs ---
-ensure_key "$HOME/.ssh/id_ed25519_labs" "sgennrw (labs)"
+ensure_ssh_host() {
+  local host="$1"
+  local identity_file="$2"
+  local comment="$3"
 
-# --- workspaces ---
+  if ! grep -q "^Host ${host}$" "$SSH_CONFIG" 2>/dev/null; then
+    cat >> "$SSH_CONFIG" <<EOF
+
+# $comment
+Host $host
+  HostName github.com
+  User git
+  IdentityFile $identity_file
+  IdentitiesOnly yes
+EOF
+    printf "  [added] %s block\n" "$host"
+  else
+    printf "  [skip] %s already in ~/.ssh/config\n" "$host"
+  fi
+}
+
+ensure_key "$HOME/.ssh/id_ed25519_labs" "sgennrw (labs)"
 ensure_key "$HOME/.ssh/id_ed25519_workspaces" "workspaces"
 
-# --- ~/.ssh/config ---
-printf "\n\033[1m=== SSH CONFIG ===\033[0m\n"
+log_section "SSH CONFIG"
 SSH_CONFIG="$HOME/.ssh/config"
 
-if ! grep -q '^Host github.com-labs$' "$SSH_CONFIG" 2>/dev/null; then
-  cat >> "$SSH_CONFIG" <<'EOF'
-
-# labs (sgennrw)
-Host github.com-labs
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/id_ed25519_labs
-  IdentitiesOnly yes
-EOF
-  printf "  [added] github.com-labs block\n"
-else
-  printf "  [skip] github.com-labs already in ~/.ssh/config\n"
-fi
-
-if ! grep -q '^Host github.com-workspaces$' "$SSH_CONFIG" 2>/dev/null; then
-  cat >> "$SSH_CONFIG" <<'EOF'
-
-# workspaces (company account)
-Host github.com-workspaces
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/id_ed25519_workspaces
-  IdentitiesOnly yes
-EOF
-  printf "  [added] github.com-workspaces block\n"
-else
-  printf "  [skip] github.com-workspaces already in ~/.ssh/config\n"
-fi
+ensure_ssh_host "github.com-labs" "~/.ssh/id_ed25519_labs" "labs (sgennrw)"
+ensure_ssh_host "github.com-workspaces" "~/.ssh/id_ed25519_workspaces" "workspaces (company account)"
 
 chmod 600 "$SSH_CONFIG"
 
-# --- print public keys to add to GitHub ---
-printf "\n\033[1m=== ADD TO GITHUB ===\033[0m\n"
+log_section "ADD TO GITHUB"
 printf "\n[labs] https://github.com/settings/keys\n"
 cat "$HOME/.ssh/id_ed25519_labs.pub"
 printf "\n[workspaces] add to company GitHub account\n"

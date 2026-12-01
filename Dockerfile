@@ -24,9 +24,6 @@ RUN chmod +x /usr/local/bin/brew
 # Stub: pre-create ohmyzsh so the "already installed" branch fires
 RUN mkdir -p /root/.oh-my-zsh/custom/plugins
 
-# Stub: pre-create vim_runtime so the "already installed" branch fires
-RUN mkdir -p /root/.vim_runtime && touch /root/.vim_runtime/.keep
-
 # Stub: git — intercepts clone (creates dest dir), passes everything else through
 RUN cat > /usr/local/bin/git <<'EOF'
 #!/usr/bin/env bash
@@ -41,6 +38,6 @@ RUN chmod +x /usr/local/bin/git
 COPY . /dotfiles
 WORKDIR /dotfiles
 
-RUN chmod +x install.sh scripts/brew.sh scripts/shell.sh
+RUN chmod +x install.sh sync.sh scripts/*.sh
 
 CMD ["bash", "install.sh"]

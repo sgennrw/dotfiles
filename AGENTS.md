@@ -26,6 +26,7 @@ zsh/
   nvim/
   zed/
 scripts/
+  lib.sh                    # shared logging and directory sync helpers
   brew.sh                   # homebrew + all packages
   shell.sh                  # ohmyzsh, plugins, file copies
   ssh.sh                    # generate per-identity ed25519 SSH keys + ~/.ssh/config
@@ -33,8 +34,6 @@ scripts/
 agents/
   .skill-lock.json          # tracks installed skills
   skills/                   # non-git skills (find-skills, tdd, etc.) — auto-synced
-iterm2/
-  iterm2-profile.json       # imported manually (see README)
 ```
 
 ## Key Decisions
@@ -54,10 +53,9 @@ iterm2/
 
 ## Tools Installed (brew.sh)
 
-Casks: iterm2, raycast, obsidian, zed, karabiner-elements, dbeaver-community, colemak-dh
-Formulae: neovim, node, nvm, bat, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust
+Casks: raycast, obsidian, zed, karabiner-elements, dbeaver-community, colemak-dh, libracoder/kiri/kiri, ghostty
+Formulae: neovim, node, bat, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose
 Taps: jesseduffield/lazydocker/lazydocker
-Also: docker, docker-compose, colima
 
 ## .zshrc Sections (in order)
 
@@ -93,4 +91,4 @@ Checks: .zshrc copied, lb/ws aliases present, and .gitconfig copied.
 
 ## Manual Steps (after install.sh)
 
-iTerm2 only — see README.md ## iTerm2 Manual Setup
+None — Ghostty replaces iTerm2; if `~/.config/ghostty/config` exists, it is synced and installed automatically with `~/.config`.

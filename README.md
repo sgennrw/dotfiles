@@ -5,7 +5,7 @@ The setup that works for me.
 ## Tools
 
 - [Homebrew](https://brew.sh)
-- [iTerm2](https://iterm2.com)
+- [Ghostty](https://ghostty.org)
 - [Neovim](https://neovim.io) with the checked-in Lua configuration
 - [bat](https://github.com/sharkdp/bat) — cat with wings
 - [delta](https://dandavison.github.io/delta/) — git diff
@@ -17,7 +17,6 @@ The setup that works for me.
 - [fzf](https://github.com/junegunn/fzf)
 - [lazygit](https://github.com/jesseduffield/lazygit)
 - [lazydocker](https://github.com/jesseduffield/lazydocker)
-- [Colima](https://github.com/abiosoft/colima) — Docker daemon
 
 ## Quick Start
 
@@ -27,24 +26,7 @@ cd ~/dotfiles
 bash install.sh
 ```
 
-The script automates everything it can. After it finishes, complete the iTerm2 steps below.
-
-## iTerm2 Manual Setup
-
-**Profile Import:**
-1. Open iTerm2
-2. Go to `Preferences > Profiles`
-3. On the sidebar, click `Other Actions` > `Import JSON Profiles`
-4. Select `iterm2/iterm2-profile.json` from this repo
-5. Remove the old Default profile
-
-**Preferences:**
-- `Preferences > Appearance > General`
-  - Theme: `Minimal` | Tab bar: `Top` | Status bar: `Bottom`
-- `Preferences > Appearance > Tabs`
-  - `[x]` Show tab bar even when there is only one tab
-- `Preferences > Keys > Hotkey`
-  - `[x]` Show/hide all windows with system-wide hotkey — `⌥Space`
+The script automates everything, including installing Ghostty. There are no manual terminal setup steps; if `~/.config/ghostty/config` is present, `sync.sh` and `install.sh` automatically sync and install it with the rest of `~/.config`.
 
 ## Testing
 

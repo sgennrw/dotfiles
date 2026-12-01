@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "$DOTFILES_DIR/scripts/lib.sh"
 
-printf "\n\033[1m=== AGENTS: SKILLS ===\033[0m\n"
+log_section "AGENTS: SKILLS"
 
 mkdir -p "$HOME/.agents/skills"
 
@@ -25,7 +26,7 @@ if [ -f "$DOTFILES_DIR/agents/.skill-lock.json" ]; then
 fi
 
 # --- superpowers: clone if not present ---
-printf "\n\033[1m=== AGENTS: SUPERPOWERS ===\033[0m\n"
+log_section "AGENTS: SUPERPOWERS"
 
 SUPERPOWERS_DIR="$HOME/.agents/skills/superpowers"
 

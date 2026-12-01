@@ -56,5 +56,6 @@
 	prune = true
 [push]
 	default = current
+	autoSetupRemote = true
 [diff]
 	colorMoved = default

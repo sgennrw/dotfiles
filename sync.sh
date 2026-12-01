@@ -4,7 +4,8 @@ set -e
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DOTFILES_DIR/scripts/lib.sh"
 
-printf "\033[1m=== SYNCING DOTFILES ===\033[0m\n\n"
+log_section "SYNCING DOTFILES"
+printf "\n"
 
 if [ ! -t 0 ] || [ ! -t 1 ]; then
   printf "[ERROR] sync.sh must be run manually from an interactive terminal.\n" >&2
@@ -42,7 +43,7 @@ sync_config_entries "$HOME/.config" "$DOTFILES_DIR/.config"
 printf "  [sync] ~/.config (all entries)\n"
 
 # --- agents skills (skip git repos — they self-update via git pull) ---
-printf "\n\033[1m=== SYNCING AGENTS ===\033[0m\n"
+log_section "SYNCING AGENTS"
 
 if [ -f "$HOME/.agents/.skill-lock.json" ]; then
   cp -f "$HOME/.agents/.skill-lock.json" "$DOTFILES_DIR/agents/"
@@ -73,7 +74,7 @@ for repo_skill_dir in "$DOTFILES_DIR/agents/skills"/*/; do
 done
 
 # --- show what changed ---
-printf "\n\033[1m=== CHANGES ===\033[0m\n"
+log_section "CHANGES"
 git -C "$DOTFILES_DIR" diff --stat
 
 printf "\nReview with: git diff\n"

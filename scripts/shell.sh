@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "$DOTFILES_DIR/scripts/lib.sh"
 
-printf "\n\033[1m=== OH-MY-ZSH ===\033[0m\n"
+log_section "OH-MY-ZSH"
 
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
   printf "Installing ohmyzsh...\n"
@@ -13,36 +14,27 @@ fi
 
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
-printf "\n\033[1m=== ZSH PLUGINS ===\033[0m\n"
+log_section "ZSH PLUGINS"
 
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
-  printf "Cloning zsh-autosuggestions...\n"
-  git clone https://github.com/zsh-users/zsh-autosuggestions.git \
-    "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-else
-  printf "  [skip] zsh-autosuggestions already present\n"
-fi
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  if [ ! -d "$ZSH_CUSTOM/plugins/$plugin" ]; then
+    printf "Cloning %s...\n" "$plugin"
+    git clone "https://github.com/zsh-users/$plugin.git" \
+      "$ZSH_CUSTOM/plugins/$plugin"
+  else
+    printf "  [skip] %s already present\n" "$plugin"
+  fi
+done
 
-if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
-  printf "Cloning zsh-syntax-highlighting...\n"
-  git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \
-    "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-else
-  printf "  [skip] zsh-syntax-highlighting already present\n"
-fi
-
-printf "\n\033[1m=== DOTFILES: ZSHRC ===\033[0m\n"
+log_section "DOTFILES: ZSHRC"
 cp -f "$DOTFILES_DIR/zsh/.zshrc" "$HOME/.zshrc"
 printf "Copied zsh/.zshrc -> ~/.zshrc\n"
 
-printf "\n\033[1m=== DOTFILES: GITCONFIG ===\033[0m\n"
+log_section "DOTFILES: GITCONFIG"
 cp -f "$DOTFILES_DIR/.gitconfig" "$HOME/.gitconfig"
 printf "Copied .gitconfig -> ~/.gitconfig\n"
 
-printf "\n\033[1m=== DOTFILES: CONFIG ===\033[0m\n"
+log_section "DOTFILES: CONFIG"
 mkdir -p "$HOME/.config"
 sync_config_entries "$DOTFILES_DIR/.config" "$HOME/.config"
 printf "  [install] ~/.config (all repository entries)\n"
-
-printf "\n\033[1m=== MANUAL: ITERM2 ===\033[0m\n"
-printf "See README.md for iTerm2 profile import and preferences setup.\n"

@@ -29,7 +29,6 @@ set -e
 
 if [ "$EXIT_CODE" -ne 0 ]; then
   printf "\n[FAIL] install.sh exited with code %d\n" "$EXIT_CODE"
-  docker rm -f "$CONTAINER" 2>/dev/null || true
   exit 1
 fi
 
@@ -77,6 +76,18 @@ check_command_fails() {
   fi
 }
 
+check_in_container() {
+  local description="$1"
+  local cmd="$2"
+
+  if docker run --rm "$IMAGE" bash -c "set -e; $cmd"; then
+    printf "  [pass] %s\n" "$description"
+  else
+    printf "  [FAIL] %s\n" "$description"
+    FAILURES=$((FAILURES + 1))
+  fi
+}
+
 check_file     ".zshrc"                ".zshrc copied to ~/"
 check_contains ".zshrc"    "alias lb"  ".zshrc contains lb alias"
 check_contains ".zshrc"    "alias ws"  ".zshrc contains ws alias"
@@ -87,13 +98,17 @@ check_command_fails "sync.sh rejects non-interactive execution" \
 check_command_fails "sync.sh rejects shell credentials" \
   docker run --rm "$IMAGE" bash -c 'printf "export TEST_API_KEY=value\\n" > /root/.zshrc; cd /dotfiles; printf "sync\\n" | script -e -q -c "bash sync.sh" /dev/null'
 
-docker run --rm "$IMAGE" bash -c 'set -e; bash /dotfiles/scripts/ssh.sh >/dev/null; bash /dotfiles/scripts/ssh.sh >/dev/null; test "$(grep -c "^Host github.com-labs$" /root/.ssh/config)" -eq 1; test "$(grep -c "^Host github.com-workspaces$" /root/.ssh/config)" -eq 1'
+check_in_container "ssh.sh is idempotent for ~/.ssh/config" \
+  'bash /dotfiles/scripts/ssh.sh >/dev/null; bash /dotfiles/scripts/ssh.sh >/dev/null; test "$(grep -c "^Host github.com-labs$" /root/.ssh/config)" -eq 1; test "$(grep -c "^Host github.com-workspaces$" /root/.ssh/config)" -eq 1'
 
-docker run --rm "$IMAGE" bash -c 'set -e; mkdir -p /root/.config/nvim; printf stale > /dotfiles/.config/nvim/stale.txt; printf current > /root/.config/nvim/current.txt; cp /dotfiles/zsh/.zshrc /root/.zshrc; cp /dotfiles/.gitconfig /root/.gitconfig; cd /dotfiles; printf "sync\\n" | script -e -q -c "bash sync.sh" /dev/null >/dev/null; test ! -e /dotfiles/.config/nvim/stale.txt; test -f /dotfiles/.config/nvim/current.txt'
+check_in_container "sync.sh prunes stale files in synced .config dirs" \
+  'mkdir -p /root/.config/nvim; printf stale > /dotfiles/.config/nvim/stale.txt; printf current > /root/.config/nvim/current.txt; cp /dotfiles/zsh/.zshrc /root/.zshrc; cp /dotfiles/.gitconfig /root/.gitconfig; cd /dotfiles; printf "sync\\n" | script -e -q -c "bash sync.sh" /dev/null >/dev/null; test ! -e /dotfiles/.config/nvim/stale.txt; test -f /dotfiles/.config/nvim/current.txt'
 
-docker run --rm "$IMAGE" bash -c 'set -e; mkdir -p /dotfiles/.config/future-tool; printf configured > /dotfiles/.config/future-tool/settings; DOTFILES_DIR=/dotfiles bash /dotfiles/scripts/shell.sh >/dev/null; test -f /root/.config/future-tool/settings'
+check_in_container "shell.sh installs arbitrary .config entries" \
+  'mkdir -p /dotfiles/.config/future-tool; printf configured > /dotfiles/.config/future-tool/settings; DOTFILES_DIR=/dotfiles bash /dotfiles/scripts/shell.sh >/dev/null; test -f /root/.config/future-tool/settings'
 
-docker run --rm "$IMAGE" bash -c 'set -e; mkdir -p /root/.agents/skills/local-skill; printf keep > /root/.agents/skills/local-skill/marker; bash /dotfiles/install.sh >/dev/null; test -f /root/.agents/skills/local-skill/marker'
+check_in_container "install.sh preserves local skills not in repo" \
+  'mkdir -p /root/.agents/skills/local-skill; printf keep > /root/.agents/skills/local-skill/marker; bash /dotfiles/install.sh >/dev/null; test -f /root/.agents/skills/local-skill/marker'
 
 printf "\n"
 if [ "$FAILURES" -eq 0 ]; then
