@@ -144,6 +144,27 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
+-- Reload buffers and refresh git status when returning to Neovim (e.g. from another tmux pane/session)
+vim.opt.autoread = true
+vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
+	desc = "Check for external file changes and refresh git status",
+	group = vim.api.nvim_create_augroup("external-git-refresh", { clear = true }),
+	callback = function()
+		if vim.fn.getcmdwintype() == "" then
+			vim.cmd("checktime")
+		end
+		if package.loaded["gitsigns"] then
+			pcall(require("gitsigns").refresh)
+		end
+		if package.loaded["neo-tree.events"] then
+			pcall(function()
+				local events = require("neo-tree.events")
+				events.fire_event(events.GIT_EVENT)
+			end)
+		end
+	end,
+})
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
