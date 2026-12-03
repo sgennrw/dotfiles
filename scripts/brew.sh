@@ -49,6 +49,7 @@ CASKS=(
 )
 
 FORMULAE=(
+  fish
   neovim
   node
   bat
@@ -64,30 +65,7 @@ FORMULAE=(
   jesseduffield/lazydocker/lazydocker
   docker
   docker-compose
-  colima
 )
-
-brew_install() {
-  local kind="$1"
-  local pkg="$2"
-  local check_name="${3:-$pkg}"
-
-  if [ "$kind" = "cask" ]; then
-    if brew list --cask "$check_name" &>/dev/null; then
-      printf "  [skip] %s already installed\n" "$check_name"
-    else
-      printf "  [install] %s\n" "$pkg"
-      brew install --cask "$pkg"
-    fi
-  else
-    if brew list "$check_name" &>/dev/null; then
-      printf "  [skip] %s already installed\n" "$check_name"
-    else
-      printf "  [install] %s\n" "$pkg"
-      brew install "$pkg"
-    fi
-  fi
-}
 
 printf "Installing cask apps...\n"
 for cask in "${CASKS[@]}"; do

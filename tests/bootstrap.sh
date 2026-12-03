@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Fixed-prefix fixtures must never replace the host's Homebrew executable.
-if [ "${DOTFILES_TEST_CONTAINER:-}" != 1 ] || [ ! -f /.dockerenv ]; then
+if [ "${DOTFILES_TEST_CONTAINER:-}" != 1 ] || [ "$(uname -s)" != Linux ]; then
   printf 'bootstrap tests require the disposable Docker test container\n' >&2
   exit 1
 fi

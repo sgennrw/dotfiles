@@ -27,5 +27,5 @@ fi
 # Preserve the /root/.config layout while checking extraction as well.
 docker cp "$TEST_CONTAINER:/root" "$TEST_TEMP"
 test -f "$TEST_TEMP/root/.config/nvim/init.lua"
-test -f "$TEST_TEMP/root/.zshrc"
+test -f "$TEST_TEMP/root/.config/fish/config.fish"
 printf '=== ALL CHECKS PASSED ===\n'

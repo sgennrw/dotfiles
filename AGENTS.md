@@ -13,13 +13,12 @@ Dotfiles repo for setting up a new MacBook. Single entrypoint `install.sh` autom
 
 ```
 install.sh                  # entrypoint: sources all scripts in order
-sync.sh                     # copy selected managed configuration and local skills into repo
+sync.sh                     # copy selected managed configuration into repo
 test.sh                     # Docker smoke-test (Ubuntu 22.04)
-Dockerfile                  # smoke-test image with stubbed brew/git/ohmyzsh
-zsh/
-  .zshrc                    # mirrors ~/.zshrc
+Dockerfile                  # smoke-test image with stubbed brew
 .gitconfig                  # global git config; uses includeIf per folder
 .config/
+  fish/config.fish          # mirrors ~/.config/fish/config.fish
   labs.gitconfig            # git user for ~/Documents/labs/
   workspaces.gitconfig      # git user for ~/Documents/workspaces/ (fill in later)
   karabiner/
@@ -27,24 +26,18 @@ zsh/
   nvim/
   zed/
 scripts/
-  lib.sh                    # shared logging and directory sync helpers
+  lib.sh                    # shared logging, safe transfers, symlink rejection, installer backups
   brew.sh                   # homebrew + all packages
-  shell.sh                  # ohmyzsh, plugins, file copies
+  shell.sh                  # .gitconfig and .config copies + fish default shell note
   ssh.sh                    # generate per-identity ed25519 SSH keys + ~/.ssh/config
-  agents.sh                 # restore skills from repo; clone superpowers
-  lib.sh                    # safe transfers, symlink rejection, installer backups
 tests/                      # bootstrap and install/sync regression checks
-agents/
-  skills/                   # personal skills
-.agents/skills/             # downloaded third-party skills, Git-ignored
-skills-lock.json            # project lock maintained by the Skills CLI
 ```
 
 ## Key Decisions
 
-- `Scripts/` directory removed — `util.sh` was unused; `lb`/`ws` inlined as aliases in `.zshrc`
+- `Scripts/` directory removed — `util.sh` was unused; `lb`/`ws` defined as functions in `config.fish`
 - VS Code removed from toolset
-- `.zshrc` lives at `zsh/.zshrc` (mirrors macOS `~/.zshrc`)
+- Fish config lives at `.config/fish/config.fish` (mirrors macOS `~/.config/fish/config.fish`); zsh/oh-my-zsh removed
 - Git identity is per-directory via `includeIf` in `.gitconfig`:
   - `~/Documents/labs/` → `~/.config/labs.gitconfig` (sgennrw / nt.salisa@gmail.com)
   - `~/Documents/workspaces/` → `~/.config/workspaces.gitconfig` (company account, TBD)
@@ -56,40 +49,36 @@ skills-lock.json            # project lock maintained by the Skills CLI
 - Node uses `n` only. Zed uses native search/file finding; there are no Television tasks.
 - `test.sh` uses `docker cp /root` (not `/root/.`) to preserve `.config/` path structure when extracting for inspection
 - SSH keys: `~/.ssh/id_ed25519_labs` and `~/.ssh/id_ed25519_workspaces`; `~/.ssh/config` uses `Host github.com-labs` / `Host github.com-workspaces`
-- `superpowers` is a git repo at `~/.agents/skills/superpowers` — NOT copied by sync; updated via `git pull`
-- Add third-party skills from this repo with `npx skills install <source> --skill <name> --agent codex --yes` (no `--global`). Commit only the CLI-generated `skills-lock.json`; `.agents/skills/` is ignored. Keep personal skills in `agents/skills/`, with distinct names.
-- `agents.sh` first restores the project lock inside this repo using `npx --yes skills@1.5.23 experimental_install`, verifies downloaded skills exist, then copies both skill folders into `~/.agents/skills/`. Restoration needs network access and does not guarantee historical versions from hashes. The machine's global lock is untouched. `sync.sh` only copies back personal skills already present under `agents/skills/`. Missing personal skills and unrelated machine skills are preserved. Git repos are detected by a `.git` directory or file and skipped by sync and skill replacement.
 
 ## Tools Installed (brew.sh)
 
 Casks: raycast, obsidian, zed, karabiner-elements, dbeaver-community, colemak-dh, libracoder/kiri/kiri, ghostty
-Formulae: neovim, node, bat, ripgrep, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose, colima
+Formulae: fish, neovim, node, bat, ripgrep, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose, colima
 Taps: jesseduffield/lazydocker/lazydocker
 
-## .zshrc Sections (in order)
+## config.fish Sections (in order)
 
 1. Homebrew shellenv
-2. oh-my-zsh (theme: avit, plugins: git, zsh-syntax-highlighting, zsh-autosuggestions, docker)
-3. n (N_PREFIX=$HOME/.n)
-4. pyenv
-5. pnpm
-6. bun
-7. rust/cargo ($HOME/.local/bin/env)
-8. fzf + FZF_CTRL_T_OPTS (bat preview)
-9. Navigation aliases: lb (labs), ws (workspaces)
-10. Tool aliases: zd (lazydocker), zg (lazygit), p (pnpm)
-11. docker-compose aliases: dco dcb dce dcps dcrestart dcrm dcr dcstop dcu dcd dcl dclf
+2. n (N_PREFIX=$HOME/.n)
+3. pyenv
+4. pnpm
+5. bun
+6. rust/cargo ($HOME/.local/bin/env.fish or $HOME/.cargo/bin)
+7. fzf + FZF_CTRL_T_OPTS (bat preview)
+8. Navigation functions: lb (labs), ws (workspaces)
+9. Tool aliases: zd (lazydocker), zg (lazygit), p (pnpm)
+10. docker-compose aliases: dco dcb dce dcps dcrestart dcrm dcr dcstop dcu dcd dcl dclf
 
 ## Sync Workflow
 
-```zsh
+```sh
 ./sync.sh          # select one or more groups, then review the diff
 git diff           # review
 git status --short # inspect untracked files too
 git add -A && git commit -m "chore: sync dotfiles"
 ```
 
-Selections: `1` `~/.zshrc`, `2` `~/.gitconfig`, `3` non-ignored `~/.config` files, `4` personal skills in `agents/skills/`, or `a` for all. Group 4 requires rsync and preserves missing personal skills. Third-party and Git-managed skills are excluded from mirroring.
+Selections: `1` `~/.gitconfig`, `2` non-ignored `~/.config` files (including `~/.config/fish/config.fish`), or `a` for all.
 
 ## Smoke-Test
 
@@ -97,7 +86,7 @@ Selections: `1` `~/.zshrc`, `2` `~/.gitconfig`, `3` non-ignored `~/.config` file
 ./test.sh
 ```
 
-Checks cover project-lock restoration from an empty downloaded-skills directory, restore failures, copying both skill folders, personal-only skill sync, Homebrew discovery, repeat installation/backups, preserved runtime data/keys, Git identities, and interactive sync behavior. The disposable Ubuntu container uses Node and mocks the Skills CLI, external package installation, and Git clones. Containers and images are unique per run and cleaned up. This does not verify actual macOS installation or editor startup.
+Checks cover Homebrew discovery, repeat installation/backups, preserved runtime data/keys, Git identities, and interactive sync behavior. The disposable Ubuntu container mocks external package installation and downloads. Containers and images are unique per run and cleaned up. This does not verify actual macOS installation or editor startup.
 
 ## Manual Steps (after install.sh)
 

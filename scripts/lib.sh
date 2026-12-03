@@ -20,14 +20,6 @@ assert_safe_path() {
   done
 }
 
-assert_safe_tree() {
-  assert_safe_path "$1" || return 1
-  if [ -d "$1" ] && [ -n "$(find "$1" -name .git -prune -o -type l -print)" ]; then
-    printf '[ERROR] Refusing symlinks inside managed directory: %s\n' "$1" >&2
-    return 1
-  fi
-}
-
 # One backup directory per installer invocation; mirror paths relative to HOME.
 backup_existing() {
   local path="$1"
@@ -60,23 +52,6 @@ copy_managed_file() {
   fi
   mkdir -p "$(dirname "$destination_file")" || return 1
   cp -p "$source_file" "$destination_file"
-}
-
-sync_directory() {
-  local source_dir="$1" destination_dir="$2" mode="${3:-merge}"
-  local -a options=(-a --exclude=.git)
-  assert_safe_tree "$source_dir" && assert_safe_tree "$destination_dir" || return 1
-  if [ ! -d "$source_dir" ] || { [ -e "$destination_dir" ] && [ ! -d "$destination_dir" ]; }; then
-    printf '[ERROR] Invalid directory transfer: %s -> %s\n' "$source_dir" "$destination_dir" >&2
-    return 1
-  fi
-  if ! command -v rsync >/dev/null 2>&1; then
-    printf '[ERROR] rsync is required to synchronize %s\n' "$source_dir" >&2
-    return 1
-  fi
-  [ "$mode" != mirror ] || options+=(--delete)
-  mkdir -p "$destination_dir" || return 1
-  rsync "${options[@]}" "$source_dir/" "$destination_dir/"
 }
 
 sync_config_entries() {
