@@ -1,0 +1,32 @@
+# Ghostty configuration — styled to match Zed (.config/zed/settings.json)
+
+# Theme & Typography
+theme = GitHub Dark Default
+# Leave font-family unset to use Ghostty's bundled JetBrains Mono + Nerd Font
+# symbols with CoreText fallback (e.g. Symbols Nerd Font Mono).
+font-size = 15
+
+# Shell integration & tmux
+# macOS GUI apps don't inherit ~/.local/bin or Homebrew paths from launchd;
+# set PATH here so `command = tmux ...` resolves cleanly without a shell wrapper.
+env = PATH=/Users/salisa-cct/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+# Attach to (or create) tmux session "main" in every new window and tab
+command = tmux new-session -A -s main
+shell-integration = detect
+shell-integration-features = ssh-terminfo,ssh-env
+
+# macOS: make Option act as Alt, for M- bindings in tmux and Neovim
+macos-option-as-alt = true
+
+# Clipboard (OSC 52)
+clipboard-write = allow
+clipboard-read = ask
+
+# Window & Pane Styling
+macos-titlebar-style = tabs
+window-padding-x = 8
+window-padding-y = 6
+window-padding-balance = true
+cursor-style = block
+cursor-style-blink = false
+unfocused-split-opacity = 0.85

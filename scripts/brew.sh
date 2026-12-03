@@ -52,6 +52,7 @@ CASKS=(
 FORMULAE=(
   fish
   neovim
+  tmux
   node
   bat
   eza
