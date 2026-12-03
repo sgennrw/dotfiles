@@ -9,17 +9,20 @@ The setup that works for me.
 - [Ghostty](https://ghostty.org)
 - [Neovim](https://neovim.io) with the checked-in Lua configuration
 - [bat](https://github.com/sharkdp/bat) — cat with wings
+- [eza](https://eza.rocks) — modern `ls` replacement
 - [delta](https://dandavison.github.io/delta/) — git diff
+- [Symbols Nerd Font](https://www.nerdfonts.com) (`font-symbols-only-nerd-font`) — terminal icons
 - [Raycast](https://www.raycast.com)
 - [Obsidian](https://obsidian.md)
 - [Zed](https://zed.dev)
-- [Karabiner-Elements](https://karabiner-elements.pqrs.org)
+- [Karabiner-Elements](https://karabiner-elements.pqrs.org) & [Colemak-DH](https://colemakmods.github.io/mod-dh/)
 - [DBeaver](https://dbeaver.io)
+- [Kiri](https://github.com/libracoder/kiri)
 - [fzf](https://github.com/junegunn/fzf)
 - [ripgrep](https://github.com/BurntSushi/ripgrep) — search for editor integrations
-- [n](https://github.com/tj/n) — Node version manager (`N_PREFIX=$HOME/.n`)
+- [n](https://github.com/tj/n), [pnpm](https://pnpm.io), [bun](https://bun.sh), [pyenv](https://github.com/pyenv/pyenv), & [Rust](https://www.rust-lang.org)
 - [lazygit](https://github.com/jesseduffield/lazygit)
-- [lazydocker](https://github.com/jesseduffield/lazydocker)
+- [lazydocker](https://github.com/jesseduffield/lazydocker), [Docker](https://www.docker.com), & Docker Compose
 
 ## Quick Start
 
@@ -33,13 +36,13 @@ The script automates everything, including installing Ghostty. There are no manu
 
 Homebrew is discovered from PATH or its standard Apple Silicon/Intel locations and initialized before package installation. New fish shells initialize it too. Node uses `n`. Zed uses its native file finder and search, with no Television dependency.
 
-After installation, restart your terminal and complete the account and Docker steps below.
+After installation, restart your terminal and complete the setup steps below.
 
 ## Managed Configuration and Backups
 
 Installation and sync copy `.config` files except those excluded by Git's ignore rules. `.gitignore` is the place to exclude unwanted configuration or application data; new non-ignored files are picked up automatically.
 
-Ignored application data, including Zed databases and Karabiner automatic backups, is not copied or deleted. Git metadata is always skipped. Paths containing symlinks are rejected. Files absent from the source are left untouched at the destination.
+Ignored application data, including Zed prompts, Karabiner automatic backups, and Fish universal variables, is not copied or deleted. Git metadata is always skipped. Paths containing symlinks are rejected. Files absent from the source are left untouched at the destination.
 
 Before replacing existing managed settings, installation saves copies in a unique `~/.local/state/dotfiles-backups/install-<timestamp>-<suffix>/` directory and prints its location. Backup paths mirror your home directory. To restore a setting, close the relevant application, inspect the backup, and copy that individual file back. For example, replace the placeholder with the printed directory:
 
@@ -78,14 +81,7 @@ Do not paste the placeholder literally. Restore other files the same way, then r
 
    Run `set-url` inside the relevant company repository. Successful GitHub authentication prints the account name; GitHub does not provide shell access.
 
-4. Start the Docker runtime and verify the daemon:
-
-   ```zsh
-   colima start
-   docker info
-   ```
-
-5. Open Neovim and Zed on the Mac, allow their initial plugin/tool setup to finish, and check file finding and project search. Check `brew --version`, `node --version`, and `rg --version` in a new terminal. These real-machine checks are separate from the Docker smoke suite.
+4. Open Neovim and Zed on the Mac, allow their initial plugin/tool setup to finish, and check file finding and project search. Check `brew --version`, `node --version`, and `rg --version` in a new terminal. These real-machine checks are separate from the Docker smoke suite.
 
 ## Testing
 
@@ -98,18 +94,6 @@ Run the isolated Ubuntu Docker suite (requires a running Docker daemon):
 The suite mocks Homebrew packages and downloads. It checks Homebrew discovery, repeat installation, backups, preserved runtime data/keys, Git identity, and interactive sync behavior. Each run owns its container and image and removes them afterward.
 
 Passing this suite does not verify actual macOS package installation or editor startup. Complete the fresh-Mac checks above.
-
-## AI-Authored Commits
-
-Within `~/Documents/labs/`, normal commits use the default labs identity: `sgennrw <nt.salisa@gmail.com>`.
-
-For a commit authored by AI, override only the name for that one commit:
-
-```zsh
-git -c user.name=sgennrw.ai commit -m "your message"
-```
-
-Later commits continue to use `sgennrw`; the labs email address is unchanged.
 
 ## Sync Workflow
 

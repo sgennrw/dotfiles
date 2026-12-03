@@ -12,6 +12,7 @@
   "format_on_save": "on",
   "cli_default_open_behavior": "new_window",
   "terminal": {
+    "font_fallbacks": ["Symbols Nerd Font"],
     "shell": {
       "program": "/usr/local/bin/fish"
     }
@@ -102,6 +103,7 @@
   },
   "ui_font_family": ".ZedSans",
   "buffer_font_family": ".ZedMono",
+  "buffer_font_fallbacks": ["Symbols Nerd Font"],
   "use_system_path_prompts": false,
   "diagnostics": {
     "inline": {

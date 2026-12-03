@@ -53,7 +53,7 @@ tests/                      # bootstrap and install/sync regression checks
 ## Tools Installed (brew.sh)
 
 Casks: raycast, obsidian, zed, karabiner-elements, dbeaver-community, colemak-dh, libracoder/kiri/kiri, ghostty
-Formulae: fish, neovim, node, bat, ripgrep, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose, colima
+Formulae: fish, neovim, node, bat, ripgrep, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose
 Taps: jesseduffield/lazydocker/lazydocker
 
 ## config.fish Sections (in order)
@@ -90,4 +90,4 @@ Checks cover Homebrew discovery, repeat installation/backups, preserved runtime 
 
 ## Manual Steps (after install.sh)
 
-See README's After Installation section: fill in the workspace Git identity, register each SSH public key with its GitHub account and use host-alias remotes, run `colima start` and `docker info`, and check tool versions and both editors on a fresh Mac. Ghostty replaces iTerm2; if `~/.config/ghostty/config` exists, it is synced and installed automatically with `~/.config`.
+See README's After Installation section: fill in the workspace Git identity, register each SSH public key with its GitHub account and use host-alias remotes, run `docker info`, and check tool versions and both editors on a fresh Mac. Ghostty replaces iTerm2; if `~/.config/ghostty/config` exists, it is synced and installed automatically with `~/.config`.

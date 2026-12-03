@@ -42,32 +42,56 @@ end
 # --- appearance: minimal blue ---
 if status is-interactive
   set -g fish_greeting
+  set -g fish_prompt_pwd_dir_length 0
 
+  # Syntax highlighting (blue-first, high-contrast, easy to read)
   set -g fish_color_normal normal
   set -g fish_color_command 5fd787 --bold
+  set -g fish_color_keyword 87d7ff --bold
   set -g fish_color_param normal
-  set -g fish_color_option normal
-  set -g fish_color_quote normal
-  set -g fish_color_operator normal
-  set -g fish_color_redirection normal
-  set -g fish_color_end normal
-  set -g fish_color_comment 5c6370
-  set -g fish_color_autosuggestion 5c6370
-  set -g fish_color_error ff6b6b
+  set -g fish_color_valid_path --underline
+  set -g fish_color_option 87d7ff
+  set -g fish_color_quote ffd787
+  set -g fish_color_escape afafff
+  set -g fish_color_operator afafff
+  set -g fish_color_redirection c4a7e7
+  set -g fish_color_end 5f87af
+  set -g fish_color_comment 7f8c98
+  set -g fish_color_autosuggestion 7f8c98
+  set -g fish_color_error ff6b6b --bold
   set -g fish_color_selection --background=264f78
   set -g fish_color_search_match --background=264f78
-  set -g fish_pager_color_prefix 5faaff --bold
-  set -g fish_pager_color_completion normal
-  set -g fish_pager_color_progress 87d7ff
+  set -g fish_color_history_current --bold
 
+  # Completion pager
+  set -g fish_pager_color_prefix 5faaff --bold --underline
+  set -g fish_pager_color_completion normal
+  set -g fish_pager_color_description 7f8c98 --italics
+  set -g fish_pager_color_progress 87d7ff --background=1e3a5f
+  set -g fish_pager_color_selected_background --background=264f78
+  set -g fish_pager_color_selected_prefix 87d7ff --bold --underline
+  set -g fish_pager_color_selected_completion ffffff --bold
+  set -g fish_pager_color_selected_description 87d7ff
+
+  # Git prompt
+  set -g __fish_git_prompt_showcolorhints 1
   set -g __fish_git_prompt_showdirtystate 1
+  set -g __fish_git_prompt_showstagedstate 1
   set -g __fish_git_prompt_showuntrackedfiles 1
+  set -g __fish_git_prompt_showupstream informative
   set -g __fish_git_prompt_char_dirtystate '*'
+  set -g __fish_git_prompt_char_stagedstate '+'
   set -g __fish_git_prompt_char_untrackedfiles '?'
   set -g __fish_git_prompt_char_cleanstate ''
   set -g __fish_git_prompt_color_branch 87d7ff
-  set -g __fish_git_prompt_color_dirtystate 5faaff
+  set -g __fish_git_prompt_color_dirtystate ffd787
+  set -g __fish_git_prompt_color_stagedstate 5fd787
   set -g __fish_git_prompt_color_untrackedfiles 5f87af
+  set -g __fish_git_prompt_color_upstream 5f87af
+
+  # Colored ls (macOS/BSD)
+  set -gx CLICOLOR 1
+  set -gx LSCOLORS "Exfxcxdxbxegedabagacad"
 end
 
 # --- fzf ---
@@ -80,6 +104,8 @@ if status is-interactive; and type -q fzf
   end
   test -s "$_fzf_cache"; and source "$_fzf_cache"
 end
+set -gx FZF_DEFAULT_OPTS "
+  --color=hl:#5faaff,hl+:#87d7ff,info:#5f87af,prompt:#5faaff,pointer:#5faaff,marker:#5fd787,spinner:#87d7ff,header:#5f87af,border:#264f78"
 set -gx FZF_CTRL_T_OPTS "
   --walker-skip .git,node_modules,target
   --preview 'bat -n --color=always {}'
@@ -96,6 +122,12 @@ function ws
 end
 
 # --- aliases: tools ---
+if type -q eza
+  set -gx EZA_COLORS "gi=38;5;244"
+  alias ls='eza --icons=auto --group-directories-first'
+  alias ll='eza -la --git --icons=auto --group-directories-first'
+  alias la='eza -a --icons=auto --group-directories-first'
+end
 alias zd='lazydocker'
 alias zg='lazygit'
 alias p='pnpm'

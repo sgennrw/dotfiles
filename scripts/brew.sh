@@ -46,6 +46,7 @@ CASKS=(
   colemak-dh
   libracoder/kiri/kiri
   ghostty
+  font-symbols-only-nerd-font
 )
 
 FORMULAE=(
@@ -53,6 +54,7 @@ FORMULAE=(
   neovim
   node
   bat
+  eza
   ripgrep
   git-delta
   fzf
