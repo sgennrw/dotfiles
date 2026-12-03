@@ -11,9 +11,15 @@ return {
 	},
 	cmd = "Neotree",
 	keys = {
-		{ "\\", ":Neotree reveal<CR>", desc = "NeoTree reveal", silent = true },
+		{ "\\", ":Neotree toggle right<CR>", desc = "Toggle right explorer", silent = true },
+		{ "<leader>e", ":Neotree reveal right<CR>", desc = "Reveal file in explorer", silent = true },
+		{ "<leader>gs", ":Neotree toggle git_status left<CR>", desc = "[G]it [S]tatus panel", silent = true },
 	},
 	opts = {
+		enable_git_status = true,
+		window = {
+			position = "right",
+		},
 		filesystem = {
 			filtered_items = {
 				visible = true,
@@ -23,6 +29,13 @@ return {
 			window = {
 				mappings = {
 					["\\"] = "close_window",
+					["n"] = "add",
+					["N"] = "add_directory",
+					["r"] = "rename",
+					["x"] = "cut_to_clipboard",
+					["y"] = "copy_to_clipboard",
+					["p"] = "paste_from_clipboard",
+					["d"] = "delete",
 				},
 			},
 		},

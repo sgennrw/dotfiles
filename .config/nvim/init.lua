@@ -5,7 +5,7 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- [[ Setting options ]]
 -- See `:help vim.opt`
@@ -72,6 +72,16 @@ vim.opt.cursorline = true
 -- Minimal number of screen lines to keep above and below the cursor.
 vim.opt.scrolloff = 10
 
+-- Match Zed's ensure_final_newline_on_save: false
+vim.opt.fixendofline = false
+
+-- Match Zed's diagnostics.inline.enabled: true
+vim.diagnostic.config({
+	virtual_text = true,
+	severity_sort = true,
+	float = { border = "rounded" },
+})
+
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
 
@@ -96,14 +106,29 @@ vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" }
 -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
 -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
--- Keybinds to make split navigation easier.
---  Use CTRL+<hjkl> to switch between windows
---
---  See `:help wincmd` for a list of all window commands
-vim.keymap.set("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left window" })
-vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right window" })
-vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
-vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
+-- Zed-matching keymaps (pane navigation uses standard <C-w>hjkl / <C-w>HJKL / <C-w>+-<>=)
+vim.keymap.set("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
+vim.keymap.set("n", "<C-k>l", "<cmd>bnext<CR>", { desc = "Next buffer" })
+vim.keymap.set("n", "<C-k>h", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
+vim.keymap.set("t", "<C-k>l", "<C-\\><C-n><cmd>bnext<CR>", { desc = "Next buffer" })
+vim.keymap.set("t", "<C-k>h", "<C-\\><C-n><cmd>bprevious<CR>", { desc = "Previous buffer" })
+
+-- Terminal pane navigation & toggle (matching Zed's Dock || Terminal and ctrl-`)
+vim.keymap.set("t", "<C-w>h", "<C-\\><C-n><C-w>h", { desc = "Move focus to left window" })
+vim.keymap.set("t", "<C-w>j", "<C-\\><C-n><C-w>j", { desc = "Move focus to lower window" })
+vim.keymap.set("t", "<C-w>k", "<C-\\><C-n><C-w>k", { desc = "Move focus to upper window" })
+vim.keymap.set("t", "<C-w>l", "<C-\\><C-n><C-w>l", { desc = "Move focus to right window" })
+vim.keymap.set("n", "<C-`>", "<cmd>botright split | terminal<CR>", { desc = "Open terminal split" })
+vim.keymap.set("t", "<C-`>", "<C-\\><C-n><cmd>close<CR>", { desc = "Close terminal split" })
+
+-- Toggle soft wrap (matching Zed's space u w)
+vim.keymap.set("n", "<leader>uw", function()
+	vim.wo.wrap = not vim.wo.wrap
+end, { desc = "[U]I: Toggle soft [W]rap" })
+
+-- Literal (non-regex) search matching Zed's vim::Search { regex: false }.
+-- Remove these two lines if you prefer standard Vim regex search.
+vim.keymap.set({ "n", "x" }, "/", "/\\V", { desc = "Literal search (non-regex)" })
 
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
@@ -231,10 +256,13 @@ require("lazy").setup({
 			spec = {
 				{ "<leader>c", group = "[C]ode", mode = { "n", "x" } },
 				{ "<leader>d", group = "[D]ocument/Database" },
+				{ "<leader>f", group = "[F]ind/Format" },
+				{ "<leader>g", group = "[G]it", mode = { "n", "v" } },
 				{ "<leader>r", group = "[R]ename" },
 				{ "<leader>s", group = "[S]earch" },
-				{ "<leader>w", group = "[W]orkspace" },
 				{ "<leader>t", group = "[T]oggle" },
+				{ "<leader>u", group = "[U]I" },
+				{ "<leader>x", group = "Diagnostics" },
 				{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
 			},
 		},
@@ -294,15 +322,25 @@ require("lazy").setup({
 			-- [[ Configure Telescope ]]
 			-- See `:help telescope` and `:help telescope.setup()`
 			require("telescope").setup({
-				-- You can put your default mappings / updates / etc. in here
-				--  All the info you're looking for is in `:help telescope.setup()`
-				--
-				-- defaults = {
-				--   mappings = {
-				--     i = { ['<c-enter>'] = 'to_fuzzy_refine' },
-				--   },
-				-- },
-				-- pickers = {}
+				defaults = {
+					vimgrep_arguments = {
+						"rg",
+						"--color=never",
+						"--no-heading",
+						"--with-filename",
+						"--line-number",
+						"--column",
+						"--smart-case",
+						"--hidden",
+						"--glob=!.git/*",
+					},
+				},
+				pickers = {
+					find_files = {
+						hidden = true,
+						find_command = { "rg", "--files", "--hidden", "--glob=!.git/*" },
+					},
+				},
 				extensions = {
 					["ui-select"] = {
 						require("telescope.themes").get_dropdown(),
@@ -325,16 +363,21 @@ require("lazy").setup({
 			vim.keymap.set("n", "<leader>sd", builtin.diagnostics, { desc = "[S]earch [D]iagnostics" })
 			vim.keymap.set("n", "<leader>sr", builtin.resume, { desc = "[S]earch [R]esume" })
 			vim.keymap.set("n", "<leader>s.", builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-			vim.keymap.set("n", "<leader><leader>", builtin.buffers, { desc = "[ ] Find existing buffers" })
+			vim.keymap.set("n", "<leader>sb", builtin.buffers, { desc = "[S]earch [B]uffers" })
+			vim.keymap.set("n", "<leader><leader>", builtin.find_files, { desc = "Find files" })
+			vim.keymap.set("n", "<leader>/", builtin.live_grep, { desc = "Project search (live grep)" })
+			vim.keymap.set("n", "<leader>fp", builtin.oldfiles, { desc = "[F]ind Recent [P]roject/Files" })
+			vim.keymap.set("n", "<leader>xx", builtin.diagnostics, { desc = "Diagnostics" })
+			vim.keymap.set("n", "<leader>gS", builtin.git_status, { desc = "[G]it [S]tatus (Telescope)" })
 
 			-- Slightly advanced example of overriding default behavior and theme
-			vim.keymap.set("n", "<leader>/", function()
+			vim.keymap.set("n", "<leader>s/", function()
 				-- You can pass additional configuration to Telescope to change the theme, layout, etc.
 				builtin.current_buffer_fuzzy_find(require("telescope.themes").get_dropdown({
 					winblend = 10,
 					previewer = false,
 				}))
-			end, { desc = "[/] Fuzzily search in current buffer" })
+			end, { desc = "[S]earch [/] in current buffer" })
 
 			-- It's also possible to pass additional configuration options.
 			--  See `:help telescope.builtin.live_grep()` for information about particular keys
@@ -446,6 +489,7 @@ require("lazy").setup({
 					-- Fuzzy find all the symbols in your current document.
 					--  Symbols are things like variables, functions, types, etc.
 					map("<leader>ds", require("telescope.builtin").lsp_document_symbols, "[D]ocument [S]ymbols")
+					map("ss", require("telescope.builtin").lsp_document_symbols, "Document [S]ymbols")
 
 					-- Fuzzy find all the symbols in your current workspace.
 					--  Similar to document symbols, except searches over your entire project.
@@ -453,6 +497,11 @@ require("lazy").setup({
 						"<leader>ws",
 						require("telescope.builtin").lsp_dynamic_workspace_symbols,
 						"[W]orkspace [S]ymbols"
+					)
+					map(
+						"sS",
+						require("telescope.builtin").lsp_dynamic_workspace_symbols,
+						"Project [S]ymbols"
 					)
 
 					-- Rename the variable under your cursor.
@@ -502,9 +551,11 @@ require("lazy").setup({
 					--
 					-- This may be unwanted, since they displace some of your code
 					if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
-						map("<leader>th", function()
+						local toggle_inlay_hints = function()
 							vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }))
-						end, "[T]oggle Inlay [H]ints")
+						end
+						map("<leader>th", toggle_inlay_hints, "[T]oggle Inlay [H]ints")
+						map("<leader>ti", toggle_inlay_hints, "[T]oggle [I]nlay Hints")
 					end
 				end,
 			})
@@ -562,6 +613,16 @@ require("lazy").setup({
 				--
 				-- But for many setups, the LSP (`ts_ls`) will work just fine
 				-- ts_ls = {},
+				vtsls = {
+					settings = {
+						typescript = {
+							updateImportsOnFileMove = { enabled = "always" },
+						},
+						javascript = {
+							updateImportsOnFileMove = { enabled = "always" },
+						},
+					},
+				},
 				--
 
 				lua_ls = {
@@ -631,7 +692,7 @@ require("lazy").setup({
 				-- Disable "format_on_save lsp_fallback" for languages that don't
 				-- have a well standardized coding style. You can add additional
 				-- languages here or re-enable it for the disabled ones.
-				local disable_filetypes = { c = true, cpp = true }
+				local disable_filetypes = { c = true, cpp = true, python = true }
 				local lsp_format_opt
 				if disable_filetypes[vim.bo[bufnr].filetype] then
 					lsp_format_opt = "never"
@@ -645,6 +706,10 @@ require("lazy").setup({
 			end,
 			formatters_by_ft = {
 				lua = { "stylua" },
+				typescript = { "oxfmt", lsp_format = "fallback" },
+				typescriptreact = { "oxfmt", lsp_format = "fallback" },
+				javascript = { "oxfmt", lsp_format = "fallback" },
+				javascriptreact = { "oxfmt", lsp_format = "fallback" },
 				-- Conform can also run multiple formatters sequentially
 				-- python = { "isort", "black" },
 				--
@@ -770,21 +835,23 @@ require("lazy").setup({
 		end,
 	},
 
-	{ -- You can easily change to a different colorscheme.
-		-- Change the name of the colorscheme plugin below, and then
-		-- change the command in the config to whatever the name of that colorscheme is.
-		--
-		-- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-		"folke/tokyonight.nvim",
+	{ -- GitHub Dark theme (matching Zed's GitHub Dark)
+		"projekt0n/github-nvim-theme",
+		name = "github-theme",
+		lazy = false,
 		priority = 1000, -- Make sure to load this before all the other start plugins.
-		init = function()
-			-- Load the colorscheme here.
-			-- Like many other themes, this one has different styles, and you could load
-			-- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-			vim.cmd.colorscheme("tokyonight-night")
+		config = function()
+			require("github-theme").setup({})
+			vim.cmd.colorscheme("github_dark_default")
+		end,
+	},
 
-			-- You can configure highlights by doing something like:
-			vim.cmd.hi("Comment gui=none")
+	-- Bracket colorization (matching Zed's colorize_brackets: true; requires Neovim 0.9+)
+	{
+		"HiPhish/rainbow-delimiters.nvim",
+		event = "VimEnter",
+		cond = function()
+			return vim.fn.has("nvim-0.9") == 1
 		end,
 	},
 
@@ -813,6 +880,14 @@ require("lazy").setup({
 			-- - sd'   - [S]urround [D]elete [']quotes
 			-- - sr)'  - [S]urround [R]eplace [)] [']
 			require("mini.surround").setup()
+			vim.keymap.set("x", "S", "sa", { remap = true, desc = "Add surrounding (Zed-like)" })
+
+			-- Toggle comments with gc (matching Zed's visual gc)
+			require("mini.comment").setup()
+
+			-- Show open buffers as tabs at the top (matching Zed's tab bar)
+			require("mini.tabline").setup({ show_icons = vim.g.have_nerd_font })
+			vim.opt.showtabline = 2
 
 			-- Simple and easy statusline.
 			--  You could remove this setup call if you don't like it,
@@ -835,8 +910,8 @@ require("lazy").setup({
 	},
 	{ -- Highlight, edit, and navigate code
 		"nvim-treesitter/nvim-treesitter",
+		branch = "master",
 		build = ":TSUpdate",
-		main = "nvim-treesitter.configs", -- Sets main module to use for opts
 		-- [[ Configure Treesitter ]] See `:help nvim-treesitter`
 		opts = {
 			ensure_installed = {
@@ -844,13 +919,21 @@ require("lazy").setup({
 				"c",
 				"diff",
 				"html",
+				"javascript",
+				"json",
 				"lua",
 				"luadoc",
 				"markdown",
 				"markdown_inline",
+				"python",
 				"query",
+				"rust",
+				"toml",
+				"tsx",
+				"typescript",
 				"vim",
 				"vimdoc",
+				"yaml",
 			},
 			-- Autoinstall languages that are not installed
 			auto_install = true,
@@ -863,6 +946,21 @@ require("lazy").setup({
 			},
 			indent = { enable = true, disable = { "ruby" } },
 		},
+		config = function(_, opts)
+			local ok_configs, configs = pcall(require, "nvim-treesitter.configs")
+			if ok_configs then
+				configs.setup(opts)
+				return
+			end
+			-- Fallback if the upstream `main` branch is still checked out before :Lazy sync
+			local ok_ts, ts = pcall(require, "nvim-treesitter")
+			if ok_ts and ts.setup then
+				ts.setup({})
+				if ts.install and opts.ensure_installed then
+					pcall(ts.install, opts.ensure_installed)
+				end
+			end
+		end,
 		-- There are additional nvim-treesitter modules that you can use to interact
 		-- with nvim-treesitter. You should go explore a few and see what interests you:
 		--
@@ -881,9 +979,9 @@ require("lazy").setup({
 	--  Uncomment any of the lines below to enable them (you will need to restart nvim).
 	--
 	-- require 'kickstart.plugins.debug',
-	-- require 'kickstart.plugins.indent_line',
+	require("kickstart.plugins.indent_line"),
 	-- require 'kickstart.plugins.lint',
-	-- require 'kickstart.plugins.autopairs',
+	require("kickstart.plugins.autopairs"),
 	require("kickstart.plugins.neo-tree"),
 	require("kickstart.plugins.gitsigns"), -- adds gitsigns recommend keymaps
 

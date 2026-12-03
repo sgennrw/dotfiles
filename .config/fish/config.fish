@@ -8,6 +8,9 @@ else if test -x /usr/local/bin/brew
   env SHELL=(status fish-path) /usr/local/bin/brew shellenv | source
 end
 
+# --- user binaries (e.g. ~/.local/bin/nvim takes precedence over /usr/local/bin) ---
+test -d "$HOME/.local/bin"; and fish_add_path -g "$HOME/.local/bin"
+
 # --- node: n ---
 set -gx N_PREFIX "$HOME/.n"
 fish_add_path -g "$N_PREFIX/bin"
@@ -93,6 +96,9 @@ if status is-interactive
   set -gx CLICOLOR 1
   set -gx LSCOLORS "Exfxcxdxbxegedabagacad"
 end
+
+# --- ripgrep ---
+set -gx RIPGREP_CONFIG_PATH "$HOME/.config/ripgrep/ripgreprc"
 
 # --- fzf ---
 if status is-interactive; and type -q fzf

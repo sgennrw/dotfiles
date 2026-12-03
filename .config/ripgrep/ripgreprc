@@ -1,0 +1,4 @@
+# Ripgrep global configuration
+# Search hidden files/directories (e.g. .env, .env.local), excluding .git
+--hidden
+--glob=!.git/*
