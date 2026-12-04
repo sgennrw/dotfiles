@@ -6,7 +6,7 @@ The setup that works for me.
 
 - [Homebrew](https://brew.sh)
 - [Fish](https://fishshell.com) — interactive shell
-- [Ghostty](https://ghostty.org)
+- [Rex](https://www.superlogical.com/rex) — terminal & persistent multiplexer with the checked-in Lua configuration
 - [Neovim](https://neovim.io) with the checked-in Lua configuration
 - [bat](https://github.com/sharkdp/bat) — cat with wings
 - [eza](https://eza.rocks) — modern `ls` replacement
@@ -32,11 +32,20 @@ cd ~/dotfiles
 bash install.sh
 ```
 
-The script automates everything, including installing Ghostty. There are no manual terminal setup steps; if `~/.config/ghostty/config` is present, `sync.sh` and `install.sh` automatically sync and install it with the rest of `~/.config`.
+The script automates everything, including installing Rex and its configuration (`.config/rex/init.lua`). There are no manual terminal setup steps.
 
-Homebrew is discovered from PATH or its standard Apple Silicon/Intel locations and initialized before package installation. New fish shells initialize it too. Node uses `n`. Zed uses its native file finder and search, with no Television dependency.
+Homebrew is discovered from PATH or its standard Apple Silicon/Intel locations and initialized before package installation. New fish shells initialize it too. Node uses `n`. Zed uses its native file finder and search.
 
 After installation, restart your terminal and complete the setup steps below.
+
+## Rex
+
+`.config/rex/init.lua` configures Rex with tmux-compatible `Ctrl+b` prefix bindings and Colemak-DH (`mnei`) pane navigation:
+
+- **Sessions & tabs:** `Ctrl+b s` / `(` / `)` to switch sessions; `Ctrl+b c`, `p`, `,`, `&`, and `1`–`9` for tabs
+- **Panes:** `Ctrl+b m/n/e/i` or `Option+m/n/e/i` to focus; `Option+Shift+m/n/e/i` to move; `Ctrl+b M/N/E/I` to enter resize mode; `Ctrl+b z` (zoom), `x` (close), `[` (copy mode)
+- **Project picker:** `Ctrl+b o` opens a project from `~/Documents/workspaces` or `~/Documents/labs` in a new session running Neovim
+- **Reload config:** `Ctrl+b r`
 
 ## Managed Configuration and Backups
 

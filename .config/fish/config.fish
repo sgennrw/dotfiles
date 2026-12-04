@@ -11,6 +11,10 @@ end
 # --- user binaries (e.g. ~/.local/bin/nvim takes precedence over /usr/local/bin) ---
 test -d "$HOME/.local/bin"; and fish_add_path -g "$HOME/.local/bin"
 
+# --- editor ---
+set -gx EDITOR nvim
+set -gx VISUAL nvim
+
 # --- node: n ---
 set -gx N_PREFIX "$HOME/.n"
 fish_add_path -g "$N_PREFIX/bin"
@@ -137,6 +141,7 @@ end
 alias zd='lazydocker'
 alias zg='lazygit'
 alias p='pnpm'
+alias v='nvim .'
 
 # --- aliases: git ---
 alias gp='git push'

@@ -45,14 +45,13 @@ CASKS=(
   dbeaver-community
   colemak-dh
   libracoder/kiri/kiri
-  ghostty
+  rex-app
   font-symbols-only-nerd-font
 )
 
 FORMULAE=(
   fish
   neovim
-  tmux
   node
   bat
   eza

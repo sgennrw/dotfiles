@@ -24,6 +24,7 @@ Dockerfile                  # smoke-test image with stubbed brew
   karabiner/
   lazygit/
   nvim/
+  rex/
   zed/
 scripts/
   lib.sh                    # shared logging, safe transfers, symlink rejection, installer backups
@@ -35,25 +36,24 @@ tests/                      # bootstrap and install/sync regression checks
 
 ## Key Decisions
 
-- `Scripts/` directory removed — `util.sh` was unused; `lb`/`ws` defined as functions in `config.fish`
-- VS Code removed from toolset
-- Fish config lives at `.config/fish/config.fish` (mirrors macOS `~/.config/fish/config.fish`); zsh/oh-my-zsh removed
+- `lb`/`ws` navigation functions are defined in `config.fish`
+- Fish config lives at `.config/fish/config.fish` (mirrors macOS `~/.config/fish/config.fish`)
 - Git identity is per-directory via `includeIf` in `.gitconfig`:
   - `~/Documents/labs/` → `~/.config/labs.gitconfig` (sgennrw / nt.salisa@gmail.com)
   - `~/Documents/workspaces/` → `~/.config/workspaces.gitconfig` (company account, TBD)
   - `useconfigonly = true` blocks commits outside these dirs without explicit identity
-- `init.lua` is the canonical Neovim entrypoint; no generated `init.vim` bridge is installed
+- `init.lua` is the canonical Neovim entrypoint
 - `.config` transfers use Git's ignore rules; exclude unwanted files in `.gitignore`. New non-ignored files are picked up automatically, Git metadata is always skipped, and files absent from the source remain untouched at the destination.
 - Managed transfer boundaries reject symlinks. Installation backs up existing settings under a unique `~/.local/state/dotfiles-backups/install-<timestamp>-<suffix>/`, preserving home-relative paths; restore individual files manually after reviewing them.
 - Homebrew is resolved from PATH, `/opt/homebrew/bin/brew`, then `/usr/local/bin/brew`, and `shellenv` is initialized before packages and in new shells.
-- Node uses `n` only. Zed uses native search/file finding; there are no Television tasks.
+- Node uses `n`. Zed uses native search/file finding.
 - `test.sh` uses `docker cp /root` (not `/root/.`) to preserve `.config/` path structure when extracting for inspection
 - SSH keys: `~/.ssh/id_ed25519_labs` and `~/.ssh/id_ed25519_workspaces`; `~/.ssh/config` uses `Host github.com-labs` / `Host github.com-workspaces`
 
 ## Tools Installed (brew.sh)
 
-Casks: raycast, obsidian, zed, karabiner-elements, dbeaver-community, colemak-dh, libracoder/kiri/kiri, ghostty
-Formulae: fish, neovim, node, bat, ripgrep, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose
+Casks: raycast, obsidian, zed, karabiner-elements, dbeaver-community, colemak-dh, libracoder/kiri/kiri, rex-app, font-symbols-only-nerd-font
+Formulae: fish, neovim, node, bat, eza, ripgrep, git-delta, fzf, lazygit, pyenv, pnpm, bun, n, rust, docker, docker-compose
 Taps: jesseduffield/lazydocker/lazydocker
 
 ## config.fish Sections (in order)
@@ -90,4 +90,4 @@ Checks cover Homebrew discovery, repeat installation/backups, preserved runtime 
 
 ## Manual Steps (after install.sh)
 
-See README's After Installation section: fill in the workspace Git identity, register each SSH public key with its GitHub account and use host-alias remotes, run `docker info`, and check tool versions and both editors on a fresh Mac. Ghostty replaces iTerm2; if `~/.config/ghostty/config` exists, it is synced and installed automatically with `~/.config`.
+See README's After Installation section: fill in the workspace Git identity, register each SSH public key with its GitHub account and use host-alias remotes, run `docker info`, and check tool versions and both editors on a fresh Mac. `.config/rex/init.lua` is checked in and synced/installed with `~/.config`.
