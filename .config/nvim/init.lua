@@ -1011,6 +1011,7 @@ require("lazy").setup({
 				"bash",
 				"c",
 				"diff",
+				"fish",
 				"html",
 				"javascript",
 				"json",

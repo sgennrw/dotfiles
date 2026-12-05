@@ -54,6 +54,28 @@ rex.bind(prefix .. "[", "pane.copy_mode.enter")
 -- Reload config
 rex.bind(prefix .. "r", "client.config.reload")
 
+local function resolve_fish()
+	local env_shell = os.getenv("SHELL")
+	if env_shell and env_shell:match("fish$") then
+		return env_shell
+	end
+	for _, candidate in ipairs({ "/opt/homebrew/bin/fish", "/usr/local/bin/fish", "/usr/bin/fish" }) do
+		local f = io.open(candidate, "r")
+		if f then
+			f:close()
+			return candidate
+		end
+	end
+	local r = rex.exec({ "which", "fish" }, { timeout = 2 })
+	if r and r.ok and r.stdout then
+		local found = r.stdout:match("([^\r\n]+)")
+		if found and found ~= "" then
+			return found
+		end
+	end
+	return env_shell or "fish"
+end
+
 -- Open project from ~/Documents/workspaces or ~/Documents/labs
 rex.action({
 	name = "open_project",
@@ -102,7 +124,7 @@ rex.action({
 		end
 
 		local name = dir:match("([^/]+)$") or "project"
-		local shell = os.getenv("SHELL") or "fish"
+		local shell = resolve_fish()
 
 		local res, err = rex.call("session.create", {
 			label = name,
