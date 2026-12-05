@@ -5,15 +5,15 @@ local prefix = "ctrl+b>"
 -- Sessions (tmux session switching)
 rex.bind(prefix .. "s", "session.switch")
 rex.bind(prefix .. "shift+9", "session.previous") -- (
-rex.bind(prefix .. "shift+0", "session.next")     -- )
+rex.bind(prefix .. "shift+0", "session.next") -- )
+rex.bind(prefix .. ",", "session.rename")
 
 -- Tabs (tmux windows)
 rex.bind(prefix .. "c", "client.tab.new")
 rex.bind(prefix .. "p", "client.tab.previous")
-rex.bind(prefix .. ",", "client.tab.rename")
 rex.bind(prefix .. "shift+7", "client.tab.close") -- &
 for i = 1, 9 do
-  rex.bind(prefix .. i, "client.tab.goto", { index = i })
+	rex.bind(prefix .. i, "client.tab.goto", { index = i })
 end
 
 -- Pane navigation (Colemak-DH: mnei = left/down/up/right; prefix + mnei or Option/Alt + mnei)
@@ -56,75 +56,75 @@ rex.bind(prefix .. "r", "client.config.reload")
 
 -- Open project from ~/Documents/workspaces or ~/Documents/labs
 rex.action({
-  name = "open_project",
-  title = "Open project",
-  description = "Open a project from workspaces or labs in a new window",
-  run = function()
-    local home = os.getenv("HOME")
-    local roots = {
-      { path = home .. "/Documents/workspaces", label = "workspaces" },
-      { path = home .. "/Documents/labs", label = "labs" },
-    }
+	name = "open_project",
+	title = "Open project",
+	description = "Open a project from workspaces or labs in a new window",
+	run = function()
+		local home = os.getenv("HOME")
+		local roots = {
+			{ path = home .. "/Documents/workspaces", label = "workspaces" },
+			{ path = home .. "/Documents/labs", label = "labs" },
+		}
 
-    local items = {}
-    for _, root in ipairs(roots) do
-      local r = rex.exec(
-        { "find", root.path, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*" },
-        { timeout = 5 }
-      )
-      if r and r.ok and r.stdout then
-        for dir in r.stdout:gmatch("[^\r\n]+") do
-          local name = dir:match("([^/]+)$")
-          if name then
-            table.insert(items, {
-              id = dir,
-              title = name,
-              subtitle = "~/Documents/" .. root.label .. "/" .. name,
-              detail = root.label,
-              icon = "folder",
-            })
-          end
-        end
-      end
-    end
+		local items = {}
+		for _, root in ipairs(roots) do
+			local r = rex.exec(
+				{ "find", root.path, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-not", "-name", ".*" },
+				{ timeout = 5 }
+			)
+			if r and r.ok and r.stdout then
+				for dir in r.stdout:gmatch("[^\r\n]+") do
+					local name = dir:match("([^/]+)$")
+					if name then
+						table.insert(items, {
+							id = dir,
+							title = name,
+							subtitle = "~/Documents/" .. root.label .. "/" .. name,
+							detail = root.label,
+							icon = "folder",
+						})
+					end
+				end
+			end
+		end
 
-    table.sort(items, function(a, b)
-      return a.title:lower() < b.title:lower()
-    end)
+		table.sort(items, function(a, b)
+			return a.title:lower() < b.title:lower()
+		end)
 
-    local dir = rex.ui.pick({
-      title = "Open project",
-      placeholder = "Filter projects",
-      items = items,
-    })
-    if dir == nil then
-      return
-    end
+		local dir = rex.ui.pick({
+			title = "Open project",
+			placeholder = "Filter projects",
+			items = items,
+		})
+		if dir == nil then
+			return
+		end
 
-    local name = dir:match("([^/]+)$") or "project"
-    local shell = os.getenv("SHELL") or "fish"
+		local name = dir:match("([^/]+)$") or "project"
+		local shell = os.getenv("SHELL") or "fish"
 
-    local res, err = rex.call("session.create", {
-      label = name,
-      initial_windows = {
-        {
-          window_label = "nvim",
-          layout = rex.layout.block({
-            flavor = "com.superlogical.terminal.shell",
-            options = {
-              cwd = dir,
-              command = { shell, "-ic", "nvim; exec " .. shell },
-            },
-          }),
-        },
-      },
-    })
-    if not res then
-      error(err)
-    end
+		local res, err = rex.call("session.create", {
+			label = name,
+			initial_windows = {
+				{
+					window_label = "nvim",
+					layout = rex.layout.block({
+						flavor = "com.superlogical.terminal.shell",
+						options = {
+							cwd = dir,
+							command = { shell, "-ic", "nvim; exec " .. shell },
+						},
+					}),
+				},
+			},
+		})
+		if not res then
+			error(err)
+		end
 
-    rex.client.queue("session.select", { session_id = res.session_id })
-  end,
+		rex.client.queue("session.select", { session_id = res.session_id })
+	end,
 })
 
 rex.bind(prefix .. "o", "open_project")

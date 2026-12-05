@@ -104,6 +104,9 @@ end
 # --- ripgrep ---
 set -gx RIPGREP_CONFIG_PATH "$HOME/.config/ripgrep/ripgreprc"
 
+# --- snacks.nvim ---
+set -gx SNACKS_GHOSTTY true
+
 # --- fzf ---
 if status is-interactive; and type -q fzf
   set -l _fzf_cache (set -q XDG_CACHE_HOME; and echo $XDG_CACHE_HOME; or echo "$HOME/.cache")/fzf-init.fish
@@ -145,6 +148,7 @@ alias v='nvim .'
 
 # --- aliases: git ---
 alias gp='git push'
+alias gl='git pull'
 
 # --- aliases: docker-compose ---
 alias dco='docker-compose'

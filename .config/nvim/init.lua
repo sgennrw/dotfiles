@@ -346,8 +346,71 @@ require("lazy").setup({
 
 			-- [[ Configure Telescope ]]
 			-- See `:help telescope` and `:help telescope.setup()`
+			local previewers = require("telescope.previewers")
+			local default_previewer_maker = previewers.buffer_previewer_maker
+			local function attach_preview_image(bufnr, expected_src, img_path)
+				if not vim.api.nvim_buf_is_valid(bufnr) or vim.b[bufnr].snacks_preview_src ~= expected_src then
+					return
+				end
+				vim.bo[bufnr].modifiable = true
+				vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, {})
+				Snacks.image.buf.attach(bufnr, { src = img_path })
+			end
+
+			local function image_aware_previewer_maker(filepath, bufnr, opts)
+				local abs_path = vim.fn.fnamemodify(vim.fn.expand(filepath), ":p")
+				if
+					_G.Snacks
+					and Snacks.image
+					and Snacks.image.supports_terminal()
+					and abs_path:lower():match("%.svg$")
+					and vim.fn.executable("qlmanage") == 1
+				then
+					if vim.api.nvim_buf_is_valid(bufnr) then
+						vim.b[bufnr].snacks_preview_src = abs_path
+					end
+					local cache_dir = vim.fn.stdpath("cache")
+						.. "/svg-preview/"
+						.. vim.fn.sha256(abs_path .. ":" .. vim.fn.getftime(abs_path)):sub(1, 12)
+					local png_path = cache_dir .. "/" .. vim.fn.fnamemodify(abs_path, ":t") .. ".png"
+					if vim.fn.filereadable(png_path) == 1 then
+						vim.schedule(function()
+							attach_preview_image(bufnr, abs_path, png_path)
+						end)
+					else
+						vim.fn.mkdir(cache_dir, "p")
+						vim.system({ "qlmanage", "-t", "-s", "1024", "-o", cache_dir, abs_path }, {}, function(res)
+							vim.schedule(function()
+								if res.code == 0 and vim.fn.filereadable(png_path) == 1 then
+									attach_preview_image(bufnr, abs_path, png_path)
+								end
+							end)
+						end)
+					end
+					return
+				end
+				if _G.Snacks and Snacks.image and Snacks.image.supports(abs_path) then
+					if vim.api.nvim_buf_is_valid(bufnr) then
+						vim.b[bufnr].snacks_preview_src = abs_path
+					end
+					vim.schedule(function()
+						attach_preview_image(bufnr, abs_path, abs_path)
+					end)
+					return
+				end
+				if _G.Snacks and Snacks.image then
+					Snacks.image.placement.clean(bufnr)
+				end
+				if vim.api.nvim_buf_is_valid(bufnr) then
+					vim.b[bufnr].snacks_preview_src = nil
+					vim.bo[bufnr].modifiable = true
+				end
+				default_previewer_maker(filepath, bufnr, opts)
+			end
+
 			require("telescope").setup({
 				defaults = {
+					buffer_previewer_maker = image_aware_previewer_maker,
 					vimgrep_arguments = {
 						"rg",
 						"--color=never",
@@ -363,7 +426,11 @@ require("lazy").setup({
 				pickers = {
 					find_files = {
 						hidden = true,
-						find_command = { "rg", "--files", "--hidden", "--glob=!.git/*" },
+						find_command = {
+							"sh",
+							"-c",
+							"{ rg --files --hidden --glob='!.git/*'; rg --files --hidden --no-ignore --glob='.env' --glob='.env.*' --glob='**/.env' --glob='**/.env.*' --glob='!.git/*' --glob='!**/.git/*' --glob='!node_modules/*' --glob='!**/node_modules/*' --glob='!.venv/*' --glob='!**/.venv/*' --glob='!target/*' --glob='!**/target/*' --glob='!dist/*' --glob='!**/dist/*' --glob='!build/*' --glob='!**/build/*' --glob='!.next/*' --glob='!**/.next/*'; } | awk '!seen[$0]++'",
+						},
 					},
 				},
 				extensions = {

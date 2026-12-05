@@ -29,6 +29,7 @@ Dockerfile                  # smoke-test image with stubbed brew
 scripts/
   lib.sh                    # shared logging, safe transfers, symlink rejection, installer backups
   brew.sh                   # homebrew + all packages
+  tools.sh                  # standalone CLI tools (optional)
   shell.sh                  # .gitconfig and .config copies + fish default shell note
   ssh.sh                    # generate per-identity ed25519 SSH keys + ~/.ssh/config
 tests/                      # bootstrap and install/sync regression checks

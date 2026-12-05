@@ -5,6 +5,7 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DOTFILES_DIR/scripts/lib.sh"
 
 source "$DOTFILES_DIR/scripts/brew.sh"
+source "$DOTFILES_DIR/scripts/tools.sh"
 source "$DOTFILES_DIR/scripts/shell.sh"
 source "$DOTFILES_DIR/scripts/ssh.sh"
 

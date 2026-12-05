@@ -47,6 +47,7 @@ CASKS=(
   libracoder/kiri/kiri
   rex-app
   font-symbols-only-nerd-font
+  font-paper-mono
 )
 
 FORMULAE=(
@@ -56,6 +57,7 @@ FORMULAE=(
   bat
   eza
   ripgrep
+  imagemagick
   git-delta
   fzf
   lazygit

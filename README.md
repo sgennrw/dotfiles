@@ -23,6 +23,7 @@ The setup that works for me.
 - [n](https://github.com/tj/n), [pnpm](https://pnpm.io), [bun](https://bun.sh), [pyenv](https://github.com/pyenv/pyenv), & [Rust](https://www.rust-lang.org)
 - [lazygit](https://github.com/jesseduffield/lazygit)
 - [lazydocker](https://github.com/jesseduffield/lazydocker), [Docker](https://www.docker.com), & Docker Compose
+- [ImageMagick](https://imagemagick.org) — image conversion for Neovim previews
 
 ## Quick Start
 
@@ -37,15 +38,6 @@ The script automates everything, including installing Rex and its configuration 
 Homebrew is discovered from PATH or its standard Apple Silicon/Intel locations and initialized before package installation. New fish shells initialize it too. Node uses `n`. Zed uses its native file finder and search.
 
 After installation, restart your terminal and complete the setup steps below.
-
-## Rex
-
-`.config/rex/init.lua` configures Rex with tmux-compatible `Ctrl+b` prefix bindings and Colemak-DH (`mnei`) pane navigation:
-
-- **Sessions & tabs:** `Ctrl+b s` / `(` / `)` to switch sessions; `Ctrl+b c`, `p`, `,`, `&`, and `1`–`9` for tabs
-- **Panes:** `Ctrl+b m/n/e/i` or `Option+m/n/e/i` to focus; `Option+Shift+m/n/e/i` to move; `Ctrl+b M/N/E/I` to enter resize mode; `Ctrl+b z` (zoom), `x` (close), `[` (copy mode)
-- **Project picker:** `Ctrl+b o` opens a project from `~/Documents/workspaces` or `~/Documents/labs` in a new session running Neovim
-- **Reload config:** `Ctrl+b r`
 
 ## Managed Configuration and Backups
 

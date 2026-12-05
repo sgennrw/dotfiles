@@ -29,6 +29,6 @@ WORKDIR /dotfiles
 # Config transfers use Git's ignore matching; host Git metadata is excluded.
 RUN git init -q
 
-RUN chmod +x install.sh scripts/brew.sh scripts/shell.sh
+RUN chmod +x install.sh scripts/brew.sh scripts/tools.sh scripts/shell.sh
 
 CMD ["bash", "install.sh"]
